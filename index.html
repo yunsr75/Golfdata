@@ -62,6 +62,37 @@ main{padding:14px 14px 8px;max-width:560px;margin:0 auto}
 .sm-sum div{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 3px;text-align:center}
 .sm-sum .v{font-size:.95rem;font-weight:800;color:var(--board)}
 .sm-sum .l{font-size:.55rem;color:var(--muted);font-weight:700;margin-top:2px}
+/* ---------- 골프장 요약 팝업 ---------- */
+.cs-link{cursor:pointer;text-decoration:underline dotted rgba(20,80,47,.45);text-underline-offset:3px}
+.cs-link:hover{color:var(--board)}
+#courseTable tbody tr{cursor:pointer}
+#csModal{position:fixed;inset:0;z-index:80;background:rgba(12,26,18,.55);display:none;align-items:flex-start;justify-content:center;padding:40px 12px 12px}
+#csModal.on{display:flex}
+#csModal .sm-head{align-items:center}
+#csModal .sm-head h3{flex:1;color:#fff;font-size:.95rem;font-weight:800;margin:0}
+#csModal .sm-head small{display:block;color:#CFE0D4;font-size:.62rem;font-weight:600;margin-top:2px}
+.cs-sec{margin:14px 0 6px;font-size:.72rem;font-weight:800;color:var(--board);display:flex;justify-content:space-between;align-items:baseline}
+.cs-sec span{font-size:.6rem;color:var(--muted);font-weight:600}
+.cs-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.cs-sum>div{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:8px 2px;text-align:center}
+.cs-sum .v{font-size:.92rem;font-weight:800;color:var(--board)}
+.cs-sum .v.red{color:var(--red)}
+.cs-sum .l{font-size:.55rem;color:var(--muted);font-weight:700;margin-top:2px}
+.cs-sum .s{font-size:.52rem;color:var(--muted);margin-top:1px}
+.cs-bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:4px 0 6px}
+.cs-bar i{display:block;height:100%}
+.cs-dist{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center}
+.cs-dist div{font-size:.55rem;color:var(--muted);font-weight:700}
+.cs-dist b{display:block;font-size:.85rem;color:var(--ink,#1B2A21)}
+.cs-dist em{display:block;font-style:normal;font-size:.52rem;font-weight:600}
+.cs-tbl{width:100%;border-collapse:collapse;font-size:.7rem}
+.cs-tbl th{font-size:.58rem;color:var(--muted);font-weight:700;padding:4px 2px;border-bottom:1px solid var(--line);text-align:center}
+.cs-tbl td{padding:6px 2px;text-align:center;border-bottom:1px solid var(--line)}
+.cs-tbl td:first-child{font-weight:800;color:var(--board)}
+.cs-holes{display:grid;grid-template-columns:repeat(9,1fr);gap:3px;text-align:center;font-size:.6rem}
+.cs-holes div{border-radius:6px;padding:4px 0;background:var(--bg)}
+.cs-holes b{display:block;font-size:.78rem}
+.cs-go{width:100%;margin-top:14px;padding:10px;border-radius:9px;border:1.5px solid var(--board);background:var(--board);color:#fff;font-weight:700;font-size:.78rem;font-family:inherit;cursor:pointer}
 .sm-back{background:none;border:none;color:var(--board);font-weight:700;font-size:.75rem;cursor:pointer;padding:0 0 8px;font-family:inherit}
 /* ---------- stat tiles ---------- */
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -448,6 +479,14 @@ const LAST_ROUND  = DB.lastRound;
   </div>
 </div>
 
+<!-- ============ 골프장 요약 팝업 ============ -->
+<div id="csModal">
+  <div class="sm-box">
+    <div class="sm-head"><h3 id="csTitle"></h3><button id="csClose" aria-label="닫기">✕</button></div>
+    <div class="sm-body" id="csBody"></div>
+  </div>
+</div>
+
 <script>
 const PAR = 72;
 const fmt1 = v => v==null?'–':(Math.round(v*10)/10).toFixed(1);
@@ -484,7 +523,7 @@ function rowHTML(r,extra=''){
   const badges=(r.egl>0?` <span class="badge eagle">이글 ${r.egl>1?'×'+r.egl:''}</span>`:'')+(d<=0?` <span class="badge up">${d<0?d:'E'}</span>`:'');
   return `<li>
     <div class="score ${cls}">${r.gross}<small>${d>0?'+'+d:d===0?'E':d}</small></div>
-    <div class="info"><div class="c">${r.course}${badges}</div><div class="d">${r.date} · No.${r.no??'–'}${extra}</div></div>
+    <div class="info"><div class="c"><span class="cs-link" data-course="${r.course}">${r.course}</span>${badges}</div><div class="d">${r.date} · No.${r.no??'–'}${extra}</div></div>
     <div class="meta">${r.putts!=null?`퍼팅 <b>${r.putts}</b><br>`:''}${r.girp!=null?`GIR <b>${Math.round(r.girp*100)}%</b>`:''}</div>
   </li>`;
 }
@@ -869,7 +908,7 @@ function renderStreaks(){
       <div style="font-size:.66rem;font-weight:700;color:var(--muted);margin-bottom:5px">최장 기록 상세</div>
       ${lines.map(l=>`<div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:.75rem">
         <span style="color:var(--muted)">${l.date.slice(2,7)}</span>
-        <span style="font-weight:700">${l.course}</span>
+        <span style="font-weight:700" class="cs-link" data-course="${l.course}">${l.course}</span>
         <span style="color:var(--red)">${l.holes.map(h=>h+'번').join(' · ')} 홀</span>
       </div>`).join('')}
     </div>`;
@@ -891,7 +930,7 @@ function renderStreaks(){
       <div style="font-size:.66rem;font-weight:700;color:var(--muted);margin-bottom:5px">최장 기록 상세</div>
       ${lines.map(l=>`<div style="display:flex;align-items:center;gap:8px;padding:4px 0;font-size:.75rem">
         <span style="color:var(--muted)">${l.date.slice(2,7)}</span>
-        <span style="font-weight:700">${l.course}</span>
+        <span style="font-weight:700" class="cs-link" data-course="${l.course}">${l.course}</span>
         <span style="color:var(--board)">${l.holes.map(h=>h+'번').join(' · ')} 홀</span>
       </div>`).join('')}
     </div>`;
@@ -953,7 +992,7 @@ function renderRecord(){
       cycEl.insertAdjacentHTML('beforeend',`
         <div style="border:1px solid var(--line);border-radius:10px;padding:12px 13px;margin-bottom:8px">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-            <span style="font-size:.8rem;font-weight:800">${ev.course}</span>
+            <span style="font-size:.8rem;font-weight:800" class="cs-link" data-course="${ev.course}">${ev.course}</span>
             <span style="font-size:.7rem;color:var(--muted)">${ev.date}</span>
           </div>
           <div style="display:flex;align-items:flex-start;justify-content:center;gap:4px">${holesStr}</div>
@@ -983,7 +1022,7 @@ function renderCourseTable(){
   const tb=document.querySelector('#courseTable tbody'); tb.innerHTML='';
   list.forEach(s=>{
     tb.insertAdjacentHTML('beforeend',
-      `<tr><td class="c">${s.c}</td><td>${s.n}</td><td>${fmt1(s.avg)}</td><td class="${s.best<80?'red':''}">${s.best}</td></tr>`);
+      `<tr data-course="${s.c}"><td class="c"><span class="cs-link">${s.c}</span></td><td>${s.n}</td><td>${fmt1(s.avg)}</td><td class="${s.best<80?'red':''}">${s.best}</td></tr>`);
   });
 }
 function defaultCourse(){
@@ -1423,12 +1462,157 @@ function smDetail(course){
   const avgGir=gr.length?Math.round(gr.reduce((a,r)=>a+r.gir,0)/gr.length/18*100)+'%':'–';
   const tile=(v,l)=>`<div><div class="v">${v}</div><div class="l">${l}</div></div>`;
   smBody.innerHTML=`<button class="sm-back">← 목록으로</button>
-    <h2 style="font-size:.85rem;font-weight:800;color:var(--board);margin-bottom:8px">${course}</h2>
+    <h2 style="font-size:.85rem;font-weight:800;color:var(--board);margin-bottom:8px"><span class="cs-link" data-course="${course}">${course}</span> <span style="font-size:.6rem;color:var(--muted);font-weight:600">· 눌러서 요약 보기</span></h2>
     <div class="sm-sum">${tile(n+'R','라운드')}${tile(avg,'평균 타수')}${tile(best,'베스트')}${tile(avgGir,'평균 GIR')}</div>
     <p class="note" style="margin:0 0 8px">평균 퍼팅 ${avgPutt}개 · 최근순 ${n}개 라운드</p>
     <ul class="rlist">${rs.map(r=>rowHTML(r)).join('')}</ul>`;
   smBody.querySelector('.sm-back').addEventListener('click',()=>{ smRender(smInput.value.trim()); });
   smBody.scrollTop=0;
+}
+
+/* ---------- 골프장 요약 팝업 ---------- */
+const csModal=document.getElementById('csModal'), csBody=document.getElementById('csBody');
+function csClose(){ csModal.classList.remove('on'); }
+document.getElementById('csClose').addEventListener('click',csClose);
+csModal.addEventListener('click',e=>{ if(e.target===csModal) csClose(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&csModal.classList.contains('on')) csClose(); });
+document.addEventListener('click',e=>{
+  if(csModal.contains(e.target)) return;
+  const el=e.target.closest('[data-course]'); if(!el) return;
+  e.preventDefault(); e.stopPropagation();
+  csOpen(el.dataset.course);
+},true);
+
+function csCats(r){ // [이글이하, 버디, 파, 보기, 더블, 트리플+]
+  return [(r.alb||0)+(r.egl||0),r.bir||0,r.par||0,r.bog||0,r.dbl||0,r.trp||0];
+}
+function csOpen(course){
+  const rs=rounds.filter(r=>r.course===course).slice().sort((a,b)=>a.date.localeCompare(b.date));
+  if(!rs.length) return;
+  const n=rs.length, cpar=coursePar(course);
+  const gs=rs.map(r=>r.gross);
+  const mean=avg(gs), best=Math.min(...gs), worst=Math.max(...gs);
+  const bestR=rs.find(r=>r.gross===best);
+  const last5=avg(rs.slice(-5).map(r=>r.gross));
+  const career=avg(rounds.map(r=>r.gross-coursePar(r.course)));
+  const sub80=rs.filter(r=>r.gross<80).length;
+  const diffs=rs.map(r=>r.diff).filter(x=>x!=null);
+  const cr=(DB.courseRatings||{})[course];
+  const f1=v=>v==null?'–':v.toFixed(1);
+  const sg=v=>v==null?'–':(v>0?'+':'')+v.toFixed(1);
+  const tile=(v,l,sub='',cls='')=>`<div><div class="v ${cls}">${v}</div><div class="l">${l}</div>${sub?`<div class="s">${sub}</div>`:''}</div>`;
+
+  // 1. 스코어 분포
+  const tot=[0,0,0,0,0,0]; rs.forEach(r=>csCats(r).forEach((v,i)=>tot[i]+=v));
+  const holesN=tot.reduce((a,b)=>a+b,0)||1;
+  const dcol=['#C9A227','#C8102E','#14502F','#7FA88C','#B9C4BD','#6B7A71'];
+  const dlab=['이글+','버디','파','보기','더블','트리플+'];
+  let hio=0;
+
+  // 2. 홀별 파 확인(9홀 조합이 맞는 라운드만) → 파3/4/5, 전후반, 베스트볼
+  const hd=HOLE_DATA[course];
+  const pt={3:[],4:[],5:[]}, front=[], back=[], bestBall=Array(18).fill(null);
+  let valid=0;
+  rs.forEach(r=>{
+    if(!r.holes||r.holes.length!==18) return;
+    front.push(r.holes.slice(0,9).reduce((a,b)=>a+b,0));
+    back.push(r.holes.slice(9).reduce((a,b)=>a+b,0));
+    if(!hd||hd.length!==18) return;
+    const c=[0,0,0,0,0,0];
+    r.holes.forEach((sc,i)=>{const d=sc-hd[i].par;c[d<=-2?0:d===-1?1:d===0?2:d===1?3:d===2?4:5]++;});
+    if(c.join()!==csCats(r).join()) return; // 파 구성이 다른 9홀 조합 → 제외
+    valid++;
+    r.holes.forEach((sc,i)=>{
+      const p=hd[i].par; if(pt[p]) pt[p].push(sc-p);
+      if(sc===1) hio++;
+      bestBall[i]=bestBall[i]==null?sc:Math.min(bestBall[i],sc);
+    });
+  });
+  const ptRow=p=>{
+    const v=pt[p]; if(!v.length) return '';
+    const a=avg(v), b=v.filter(x=>x<0).length, pr=v.filter(x=>x<=0).length, d2=v.filter(x=>x>=2).length;
+    return `<tr><td>파${p}</td><td>${(p+a).toFixed(2)}</td><td>${sg(a)}</td><td>${Math.round(pr/v.length*100)}%</td><td style="color:var(--red)">${b}</td><td>${Math.round(d2/v.length*100)}%</td><td style="color:var(--muted)">${v.length}</td></tr>`;
+  };
+  const bbOk=valid>0&&bestBall.every(x=>x!=null);
+  const bbSum=bbOk?bestBall.reduce((a,b)=>a+b,0):null;
+
+  // 3. 샷 지표
+  const pr=rs.filter(r=>r.putts!=null);
+  const shot=[
+    ['GIR',(v=>v==null?'–':Math.round(v*100)+'%')(avg(rs.map(r=>r.girp)))],
+    ['페어웨이',(v=>v==null?'–':Math.round(v>1?v:v*100)+'%')(avg(rs.map(r=>r.fwp)))],
+    ['평균 퍼팅',f1(avg(rs.map(r=>r.putts)))],
+    ['3퍼트 / R',f1(avg(rs.map(r=>r.p3)))],
+    ['스크램블링',(v=>v==null?'–':Math.round(v*100)+'%')(scrambling(rs))],
+    ['드라이버',(v=>v==null?'–':Math.round(v)+'m')(avg(rs.map(r=>r.drvDist)))],
+    ['최소 퍼팅',pr.length?Math.min(...pr.map(r=>r.putts)):'–'],
+    ['최다 GIR',(g=>g.length?Math.max(...g)+'/18':'–')(rs.map(r=>r.gir).filter(x=>x!=null))],
+  ];
+
+  // 4. 홀별 평균(holeData)
+  let holeGrid='', hard='', easy='';
+  if(hd&&hd.length===18){
+    const cell=h=>{const v=h.vs;const bg=v<=0.1?'rgba(200,16,46,.14)':v<=0.5?'rgba(20,80,47,.10)':v<=0.9?'rgba(201,162,39,.20)':'rgba(107,122,113,.28)';
+      return `<div style="background:${bg}"><span style="color:var(--muted)">${h.h}·P${h.par}</span><b>${h.avg.toFixed(1)}</b></div>`;};
+    holeGrid=`<div class="cs-holes">${hd.slice(0,9).map(cell).join('')}</div><div class="cs-holes" style="margin-top:3px">${hd.slice(9).map(cell).join('')}</div>`;
+    const srt=hd.slice().sort((a,b)=>b.vs-a.vs);
+    const lab=h=>`${h.h}번(P${h.par}) ${sg(h.vs)}`;
+    hard=srt.slice(0,3).map(lab).join(' · '); easy=srt.slice(-3).reverse().map(lab).join(' · ');
+  }
+
+  const bestList=rs.slice().sort((a,b)=>a.gross-b.gross||b.date.localeCompare(a.date)).slice(0,3);
+  const recent=rs.slice(-3).reverse();
+  const nines=[...new Set(rs.filter(r=>r.nines).map(r=>r.nines.join('/')))];
+
+  document.getElementById('csTitle').innerHTML=`${course}<small>${rs[0].date} 첫 방문 · 최근 ${rs[n-1].date} · 파${cpar}${cr?` · CR ${cr.cr} / Slope ${cr.slope}`:''}</small>`;
+  csBody.innerHTML=`
+    <div class="cs-sec" style="margin-top:0">스코어 요약</div>
+    <div class="cs-sum">
+      ${tile(n+'R','라운드')}
+      ${tile(f1(mean),'평균 타수',sg(mean-cpar))}
+      ${tile(best,'베스트',bestR.date.slice(2).replace(/-/g,'.'),'red')}
+      ${tile(worst,'워스트')}
+      ${tile(f1(last5),'최근 5R 평균',last5!=null&&mean!=null?(last5<mean?'▼ ':'▲ ')+Math.abs(last5-mean).toFixed(1):'')}
+      ${tile(sub80,'70대 라운드',Math.round(sub80/n*100)+'%')}
+      ${tile(sg(mean-cpar-career),'내 평균 대비',mean-cpar-career>0?'어려운 편':'쉬운 편')}
+      ${tile(diffs.length?Math.min(...diffs).toFixed(1):'–','베스트 Diff','평균 '+(diffs.length?avg(diffs).toFixed(1):'–'))}
+    </div>
+
+    <div class="cs-sec">스코어 분포 <span>누적 ${holesN}홀 · 괄호는 라운드당</span></div>
+    <div class="cs-bar">${tot.map((v,i)=>v?`<i style="width:${v/holesN*100}%;background:${dcol[i]}"></i>`:'').join('')}</div>
+    <div class="cs-dist">${tot.map((v,i)=>`<div><span style="color:${dcol[i]}">●</span> ${dlab[i]}<b>${v}</b><em>${(v/n).toFixed(1)} · ${Math.round(v/holesN*100)}%</em></div>`).join('')}</div>
+    <p class="note" style="margin-top:6px">파 이상 ${Math.round((tot[0]+tot[1]+tot[2])/holesN*100)}% · 보기 ${Math.round(tot[3]/holesN*100)}% · 더블 이상 ${Math.round((tot[4]+tot[5])/holesN*100)}%${hio?` · 🎉 홀인원 ${hio}회`:''}</p>
+
+    ${valid?`<div class="cs-sec">파 유형별 성적 <span>홀 구성 확인된 ${valid}R 기준</span></div>
+    <table class="cs-tbl"><thead><tr><th></th><th>평균</th><th>파 대비</th><th>파 이상</th><th>버디+</th><th>더블+</th><th>홀수</th></tr></thead>
+    <tbody>${ptRow(3)}${ptRow(4)}${ptRow(5)}</tbody></table>`:''}
+
+    ${front.length?`<div class="cs-sec">전반 · 후반 <span>${front.length}R 기준</span></div>
+    <div class="cs-sum" style="grid-template-columns:repeat(${bbOk?3:2},1fr)">
+      ${tile(f1(avg(front)),'전반 9홀','베스트 '+Math.min(...front))}
+      ${tile(f1(avg(back)),'후반 9홀','베스트 '+Math.min(...back))}
+      ${bbOk?tile(bbSum,'베스트볼 18홀',(bbSum-cpar>0?'+':'')+(bbSum-cpar)+' · 홀별 최저 합','red'):''}
+    </div>`:''}
+
+    <div class="cs-sec">샷 지표 <span>기록 있는 라운드 평균</span></div>
+    <div class="cs-sum">${shot.map(([l,v])=>tile(v,l)).join('')}</div>
+
+    ${holeGrid?`<div class="cs-sec">홀별 평균 타수 <span>${hd[0].n}R 누적 · 빨강 파 근접 → 회색 어려움</span></div>${holeGrid}
+    <p class="note" style="margin-top:6px">😓 어려운 홀: ${hard}<br>😊 쉬운 홀: ${easy}${nines.length>1?`<br>코스 조합: ${nines.join(', ')}`:''}</p>`:''}
+
+    <div class="cs-sec">베스트 3</div>
+    <ul class="rlist">${bestList.map(r=>rowHTML(r)).join('')}</ul>
+    <div class="cs-sec">최근 라운드</div>
+    <ul class="rlist">${recent.map(r=>rowHTML(r)).join('')}</ul>
+    ${courseStats.some(s=>s.c===course)?'<button class="cs-go" id="csGo">코스 탭에서 상세 분석 보기 →</button>':''}`;
+  csBody.querySelectorAll('.cs-link').forEach(x=>{x.classList.remove('cs-link');x.removeAttribute('data-course');});
+  const go=document.getElementById('csGo');
+  if(go) go.addEventListener('click',()=>{
+    csClose(); smClose();
+    document.querySelector('nav button[data-pg="course"]').click();
+    const sel=document.getElementById('selCourse'); sel.value=course; sel.dispatchEvent(new Event('change'));
+  });
+  csModal.classList.add('on'); csBody.scrollTop=0;
 }
 
 /* ---------- nav ---------- */
