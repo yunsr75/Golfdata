@@ -1413,7 +1413,7 @@ function renderSwing(){
         x:{ticks:{maxTicksLimit:6,callback:(v,i)=>i%step===0&&labels[i]?labels[i].slice(2,7):''}}}}});
   [...rs].reverse().forEach(r=>{
     dl.insertAdjacentHTML('beforeend',`<li>
-      <div class="info"><div class="c">${r.course} <span style="color:var(--muted);font-weight:700">${r.gross}타</span></div><div class="d">${r.date}</div></div>
+      <div class="info"><div class="c"><span class="cs-link" data-course="${r.course}">${r.course}</span> <span style="color:var(--muted);font-weight:700">${r.gross}타</span></div><div class="d">${r.date}</div></div>
       <div style="text-align:right;white-space:nowrap"><b style="color:#14502F">${fmt1(r.drvDist)}m</b>
         <span style="color:var(--muted);margin:0 4px">·</span>
         <b style="color:#B8860B">템포 ${r.drvTempo!=null?fmt1(r.drvTempo):'–'}</b></div></li>`);
