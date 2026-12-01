@@ -590,7 +590,7 @@ function renderLastRound(){
     <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
       <div>
         <div style="font-size:.6rem;color:#8a8a90;font-weight:700;letter-spacing:.1em">최근 라운드 · ${rel}</div>
-        <div style="font-size:1.05rem;font-weight:800;color:#fff;margin-top:3px">${L.course}</div>
+        <div style="font-size:1.05rem;font-weight:800;color:#fff;margin-top:3px">${(c=>c?`<span class="cs-link" data-course="${c}">${L.course}</span>`:L.course)((rounds.find(r=>r.date===L.date&&r.gross===L.gross)||{}).course)}</div>
         <div style="font-size:.66rem;color:#8a8a90;margin-top:1px">${L.date.replace(/-/g,'.')} · Par ${L.par}</div>
       </div>
     </div>
@@ -845,7 +845,7 @@ function renderCat(){
     }
     ul.insertAdjacentHTML('beforeend',`<li>
       <div class="score ${cls}">${r.gross}<small>${d>0?'+'+d:d===0?'E':d}</small></div>
-      <div class="info"><div class="c">${i+1}. ${r.course}</div><div class="d">${r.date} · No.${r.no??'–'}</div></div>
+      <div class="info"><div class="c">${i+1}. <span class="cs-link" data-course="${r.course}">${r.course}</span></div><div class="d">${r.date} · No.${r.no??'–'}</div></div>
       <div class="meta">${metaMain}${sub?'<br>'+sub:''}</div>
     </li>`);
   });
@@ -957,13 +957,13 @@ function renderRecord(){
      <div style="font-size:.62rem;font-weight:700;color:${hot?'#cfe3d5':'var(--ink)'};margin-top:4px">${l}</div>
      <div style="font-size:.56rem;color:${hot?'#9dc3a8':'var(--muted)'};margin-top:2px">${sub}</div></div>`;
   document.getElementById('prGrid').innerHTML=[
-    big(bLow.gross,'최저타',`${bLow.gross-cp(bLow.course)>0?'+':''}${bLow.gross-cp(bLow.course)} · ${md(bLow.date)} ${bLow.course}`),
-    big(bGir.gir+'/18','최다 GIR',`${md(bGir.date)} ${bGir.course}`),
+    big(bLow.gross,'최저타',`${bLow.gross-cp(bLow.course)>0?'+':''}${bLow.gross-cp(bLow.course)} · ${md(bLow.date)} <span class="cs-link" data-course="${bLow.course}">${bLow.course}</span>`),
+    big(bGir.gir+'/18','최다 GIR',`${md(bGir.date)} <span class="cs-link" data-course="${bGir.course}">${bGir.course}</span>`),
     big(bHc.whs,'역대 최저 WHS 핸디캡',`${md(bHc.date)}`),
-    big(bPutt.putts,'최소 퍼팅',`${md(bPutt.date)} ${bPutt.course}`),
-    big(prBir(bBir)+'개','한 라운드 최다 버디+',`${md(bBir.date)} ${bBir.course}`),
-    big((bPar.par||0)+'개','한 라운드 최다 파',`${md(bPar.date)} ${bPar.course}`),
-    bScr?big(bScr.scramble+'%','최고 스크램블링',`${md(bScr.date)} ${bScr.course}`):'',
+    big(bPutt.putts,'최소 퍼팅',`${md(bPutt.date)} <span class="cs-link" data-course="${bPutt.course}">${bPutt.course}</span>`),
+    big(prBir(bBir)+'개','한 라운드 최다 버디+',`${md(bBir.date)} <span class="cs-link" data-course="${bBir.course}">${bBir.course}</span>`),
+    big((bPar.par||0)+'개','한 라운드 최다 파',`${md(bPar.date)} <span class="cs-link" data-course="${bPar.course}">${bPar.course}</span>`),
+    bScr?big(bScr.scramble+'%','최고 스크램블링',`${md(bScr.date)} <span class="cs-link" data-course="${bScr.course}">${bScr.course}</span>`):'',
     big(noDbl+'회','더블+ 없는 라운드','큰 실수 없는 라운드'),
     big(curU+' / '+bestU,'연속 70대 (현재/최고)', curU>=2?'🔥 진행 중!':'라운드 단위', curU>=2)
   ].join('');
